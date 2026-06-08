@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PIAP X550 – Narzędzie serwisowe</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0e1012;
+    --bg2: #161a1e;
+    --bg3: #1e2328;
+    --bg4: #242a30;
+    --border: #2a3038;
+    --border2: #3a4350;
+    --text: #e8edf2;
+    --text2: #8a96a4;
+    --text3: #4a5460;
+    --accent: #39e642;
+    --accent2: #22c42a;
+    --green: #39e642;
+    --green2: #0a1f0b;
+    --amber: #f5a623;
+    --amber2: #1a1200;
+    --red: #f04040;
+    --red2: #1a0808;
+    --teal: #39e642;
+    --purple: #a78bfa;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    background-image: radial-gradient(ellipse at 15% 0%, #0a1f0b 0%, transparent 40%), radial-gradient(ellipse at 85% 100%, #081420 0%, transparent 40%);
+  }
+
+  /* HEADER */
+  header {
+    background: var(--bg2);
+    border-bottom: none;
+    box-shadow: 0 1px 0 var(--border), 0 2px 0 var(--accent);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .logo-badge {
+    background: var(--accent);
+    color: #0a1209;
+    font-weight: 700;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 4px;
+    letter-spacing: .08em;
+  }
+  .logo-text {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: .02em;
+  }
+  .logo-sub {
+    font-size: 11px;
+    color: var(--text3);
+    font-family: var(--mono);
+  }
+  .header-status {
+    display: flex; gap: 16px; align-items: center;
+  }
+  .status-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent), 0 0 20px rgba(57,230,66,.3);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+  .status-label { font-size: 11px; color: var(--text3); font-family: var(--mono); }
+
+  /* NAV TABS */
+  nav {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+  }
+  nav::-webkit-scrollbar { height: 0; }
+  .nav-tab {
+    padding: 14px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text3);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all .15s;
+    white-space: nowrap;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .nav-tab:hover { color: var(--text2); }
+  .nav-tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    font-weight: 500;
+  }
+  .nav-icon { font-size: 15px; }
+  .tab-badge {
+    background: var(--red);
+    color: #fff;
+    font-size: 10px;
+    font-family: var(--mono);
+    padding: 1px 5px;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+
+  /* MAIN */
+  main { padding: 24px; max-width: 1100px; margin: 0 auto; }
+
+  .panel { display: none; animation: fadeIn .2s; }
+  .panel.active { display: block; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:none} }
+
+  /* CARDS */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 14px;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 8px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-body { font-size: 13px; color: var(--text2); line-height: 1.65; }
+  .card.green { border-left: 3px solid var(--green); }
+  .card.amber { border-left: 3px solid var(--amber); }
+  .card.red { border-left: 3px solid var(--red); }
+  .card.blue { border-left: 3px solid var(--accent); }
+
+  /* GRID */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media(max-width:700px) { .grid2,.grid3 { grid-template-columns:1fr; } }
+
+  /* BADGE */
+  .badge {
+    display: inline-block; font-size: 10px; font-family: var(--mono);
+    padding: 2px 7px; border-radius: 4px; font-weight: 600;
+    margin: 2px 2px 0 0;
+  }
+  .badge-red { background: var(--red2); color: var(--red); }
+  .badge-green { background: var(--green2); color: var(--green); }
+  .badge-amber { background: var(--amber2); color: var(--amber); }
+  .badge-blue { background: #081420; color: #38bdf8; }
+  .badge-gray { background: var(--bg3); color: var(--text3); }
+  .badge-teal { background: var(--green2); color: var(--accent); }
+
+  /* CODE */
+  code {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    color: var(--teal);
+  }
+  pre {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: #0a0d0a;
+    border: 1px solid var(--border);
+    border-left: 2px solid var(--accent);
+    border-radius: 8px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    line-height: 1.7;
+    margin: 8px 0;
+    color: #a8c8a8;
+  }
+  pre .kw { color: var(--purple); }
+  pre .val { color: var(--teal); }
+  pre .cm { color: var(--text3); }
+  pre .ok { color: var(--green); }
+  pre .err { color: var(--red); }
+
+  /* SECTION HEADER */
+  .section-hdr {
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    margin-bottom: 12px;
+    margin-top: 24px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-hdr::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* CHECKLIST */
+  .checklist { list-style: none; }
+  .checklist li {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px; color: var(--text2);
+    transition: color .15s;
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .checklist li.done { color: var(--text3); text-decoration: line-through; }
+  .checklist li.done .chk { background: var(--green); border-color: var(--green); }
+  .checklist li.done .chk::after { opacity: 1; }
+  .chk {
+    width: 20px; height: 20px; min-width: 20px;
+    border: 1.5px solid var(--border2);
+    border-radius: 5px;
+    cursor: pointer;
+    position: relative;
+    transition: all .15s;
+    margin-top: 1px;
+  }
+  .chk:hover { border-color: var(--green); }
+  .chk::after {
+    content: '✓';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    font-size: 12px;
+    color: #fff;
+    opacity: 0;
+    transition: opacity .15s;
+  }
+  .step-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text3);
+    min-width: 22px;
+    margin-top: 2px;
+  }
+  .step-body { flex: 1; }
+  .step-title { font-weight: 500; color: var(--text); margin-bottom: 3px; }
+  .step-detail { font-size: 12px; color: var(--text3); }
+
+  /* DIAGNOSTYKA */
+  .search-wrap {
+    position: relative; margin-bottom: 16px;
+  }
+  .search-wrap input {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 10px 16px 10px 40px;
+    font-size: 13px;
+    color: var(--text);
+    font-family: var(--sans);
+    outline: none;
+    transition: border-color .15s;
+  }
+  .search-wrap input:focus { border-color: var(--accent); }
+  .search-wrap input::placeholder { color: var(--text3); }
+  .search-icon {
+    position: absolute; left: 14px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--text3); font-size: 16px;
+  }
+
+  .error-item {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 8px;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .error-item:hover { border-color: var(--border2); }
+  .error-header {
+    padding: 12px 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .error-code {
+    font-family: var(--mono); font-size: 12px; font-weight: 600;
+    color: var(--red); min-width: 120px;
+  }
+  .error-title { font-size: 13px; color: var(--text); flex: 1; }
+  .error-toggle { color: var(--text3); font-size: 16px; transition: transform .2s; }
+  .error-item.open .error-toggle { transform: rotate(180deg); }
+  .error-body {
+    display: none;
+    padding: 0 16px 16px;
+    border-top: 1px solid var(--border);
+  }
+  .error-item.open .error-body { display: block; }
+  .fix-step {
+    display: flex; gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .fix-step:last-child { border-bottom: none; }
+  .fix-num {
+    font-family: var(--mono); font-size: 11px;
+    color: var(--accent); min-width: 20px; margin-top: 2px;
+  }
+
+  /* BLOKI */
+  .block-filter {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px;
+  }
+  .filter-btn {
+    padding: 5px 12px;
+    font-size: 12px; font-family: var(--mono);
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 16px; cursor: pointer; color: var(--text2);
+    transition: all .15s;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--accent2); border-color: var(--accent); color: #fff;
+  }
+  .block-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 14px 16px; margin-bottom: 8px;
+    cursor: pointer; transition: border-color .15s;
+  }
+  .block-card:hover { border-color: var(--border2); }
+  .block-card.open { border-color: var(--accent); }
+  .block-name {
+    font-family: var(--mono); font-size: 12px; color: var(--teal);
+    margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .block-desc { font-size: 12px; color: var(--text3); }
+  .block-detail {
+    display: none; margin-top: 10px; padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .block-card.open .block-detail { display: block; }
+
+  /* DASHBOARD */
+  .stat-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+  .stat-val { font-size: 28px; font-weight: 600; margin-bottom: 4px; }
+  .stat-lbl { font-size: 11px; font-family: var(--mono); color: var(--text3); text-transform: uppercase; }
+  .stat-card.ok .stat-val { color: var(--green); }
+  .stat-card.warn .stat-val { color: var(--amber); }
+  .stat-card.err .stat-val { color: var(--red); }
+
+  .device-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .device-row:last-child { border-bottom: none; }
+  .device-dot {
+    width: 10px; height: 10px; border-radius: 50%; min-width: 10px;
+  }
+  .dot-green { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+  .dot-red { background: var(--red); box-shadow: 0 0 6px var(--red); }
+  .dot-amber { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
+  .dot-gray { background: var(--text3); }
+  .device-name { flex: 1; color: var(--text); font-weight: 500; }
+  .device-status { font-family: var(--mono); font-size: 11px; }
+  .device-detail { font-size: 11px; color: var(--text3); }
+
+  /* PROGRESS */
+  .progress-bar {
+    background: var(--bg3); border-radius: 4px; height: 6px;
+    overflow: hidden; margin-top: 6px;
+  }
+  .progress-fill {
+    height: 100%; border-radius: 4px;
+    background: linear-gradient(90deg, var(--green), var(--teal));
+    transition: width .3s;
+  }
+
+  /* TOOLTIP */
+  .tooltip-wrap { position: relative; display: inline-block; }
+  .tooltip {
+    display: none; position: absolute; z-index: 200;
+    background: var(--bg4); border: 1px solid var(--border2);
+    border-radius: 6px; padding: 8px 12px;
+    font-size: 12px; color: var(--text2);
+    white-space: nowrap; bottom: 130%; left: 50%;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+  .tooltip-wrap:hover .tooltip { display: block; }
+
+  /* SCROLL */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  /* RESET BTN */
+  .btn {
+    background: var(--bg3); border: 1px solid var(--border2);
+    border-radius: 6px; padding: 7px 14px;
+    font-size: 12px; font-family: var(--mono);
+    color: var(--text2); cursor: pointer; transition: all .15s;
+  }
+  .btn:hover { background: var(--bg4); color: var(--text); }
+  .btn-accent {
+    background: var(--accent); border-color: var(--accent2);
+    color: #0a1209;
+    font-weight: 600;
+  }
+  .btn-accent:hover { background: var(--accent2); color: #0a1209; }
+
+  /* LOGIN */
+  #login-screen {
+    position: fixed; inset: 0; z-index: 9999;
+    background: var(--bg);
+    background-image: radial-gradient(ellipse at 15% 0%, #0a1f0b 0%, transparent 40%), radial-gradient(ellipse at 85% 100%, #081420 0%, transparent 40%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .login-box {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--accent);
+    border-radius: 14px;
+    padding: 40px 36px;
+    width: 340px;
+    text-align: center;
+  }
+  .login-piap {
+    display: inline-flex; align-items: center; gap: 10px;
+    margin-bottom: 20px;
+  }
+  .login-piap-badge {
+    background: var(--accent); color: #0a1209;
+    font-family: var(--mono); font-size: 11px; font-weight: 700;
+    padding: 4px 10px; border-radius: 5px; letter-spacing: .06em;
+  }
+  .login-piap-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .login-title { font-size: 18px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .login-sub { font-size: 12px; color: var(--text3); margin-bottom: 28px; line-height: 1.5; }
+  .login-box input[type=password] {
+    width: 100%; padding: 11px 14px;
+    background: var(--bg3); border: 1.5px solid var(--border2);
+    border-radius: 8px; color: var(--text);
+    font-family: var(--mono); font-size: 16px;
+    text-align: center; letter-spacing: .2em;
+    outline: none; transition: border-color .15s;
+    margin-bottom: 12px;
+  }
+  .login-box input[type=password]:focus { border-color: var(--accent); }
+  .login-btn {
+    width: 100%; padding: 11px;
+    background: var(--accent); color: #0a1209;
+    border: none; border-radius: 8px;
+    font-family: var(--sans); font-size: 14px; font-weight: 700;
+    cursor: pointer; transition: background .15s; letter-spacing: .02em;
+  }
+  .login-btn:hover { background: var(--accent2); }
+  .login-err { display: none; margin-top: 10px; font-size: 12px; color: var(--red); }
+
+
+  /* DIAG STEPS */
+  .diag-step {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color .15s;
+  }
+  .diag-step:hover { border-color: var(--border2); }
+  .diag-step.done { border-color: var(--green); opacity: .8; }
+  .diag-step.done .diag-num { background: var(--green); color: #0a1209; }
+  .diag-step.done .diag-state { color: var(--green); }
+  .diag-hdr {
+    padding: 13px 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .diag-num {
+    width: 28px; height: 28px; border-radius: 7px;
+    background: var(--bg3); border: 1px solid var(--border2);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 12px; font-weight: 600;
+    color: var(--text2); flex-shrink: 0; transition: all .15s;
+  }
+  .diag-title { flex: 1; font-size: 13px; font-weight: 500; color: var(--text); }
+  .diag-state { font-size: 11px; font-family: var(--mono); color: var(--text3); white-space: nowrap; }
+  .diag-body {
+    display: none;
+    padding: 0 16px 14px;
+    border-top: 1px solid var(--border);
+  }
+  .diag-step.open .diag-body { display: block; }
+  .diag-steps { display: flex; flex-direction: column; gap: 6px; }
+  .ds {
+    display: flex; gap: 10px; font-size: 12px;
+    color: var(--text2); line-height: 1.55;
+    padding: 5px 0; border-bottom: 1px solid var(--border);
+  }
+  .ds:last-child { border-bottom: none; }
+  .ds-n { font-family: var(--mono); font-size: 11px; color: var(--accent); min-width: 18px; margin-top: 1px; }
+
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-piap">
+      <div class="login-piap-badge">PIAP</div>
+      <div class="login-piap-name">Łukasiewicz — PIAP</div>
+    </div>
+    <div class="login-title">AMR X550</div>
+    <div class="login-sub">Panel serwisowy · dostęp wewnętrzny<br>Wpisz hasło aby kontynuować</div>
+    <input type="password" id="pwd" placeholder="• • • • • • • •" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" onclick="doLogin()">Zaloguj się</button>
+    <div class="login-err" id="login-err">Nieprawidłowe hasło</div>
+  </div>
+</div>
+
+<header>
+  <div class="logo">
+    <div class="logo-badge">PIAP</div>
+    <div>
+      <div class="logo-text">AMR X550 — Panel serwisowy</div>
+      <div class="logo-sub">Simove CC/MC · TIA Portal V18</div>
+    </div>
+  </div>
+  <div class="header-status">
+    <div class="status-dot"></div>
+    <div class="status-label">v2026.06</div>
+  </div>
+</header>
+
+<nav>
+  <div class="nav-tab" onclick="showPanel('problem')" id="tab-problem" style="border-bottom-color:var(--red);color:var(--red)">
+    <span class="nav-icon">⚡</span> Aktualny problem
+    <span class="tab-badge" style="background:var(--red)">LIVE</span>
+  </div>
+  <div class="nav-tab active" onclick="showPanel('dashboard')" id="tab-dashboard">
+    <span class="nav-icon">⬡</span> Dashboard
+  </div>
+  <div class="nav-tab" onclick="showPanel('startup')" id="tab-startup">
+    <span class="nav-icon">▶</span> Procedura startu
+  </div>
+  <div class="nav-tab" onclick="showPanel('diagnostics')" id="tab-diagnostics">
+    <span class="nav-icon">⚠</span> Diagnostyka błędów
+    <span class="tab-badge">12</span>
+  </div>
+  <div class="nav-tab" onclick="showPanel('blocks')" id="tab-blocks">
+    <span class="nav-icon">⬢</span> Baza bloków Simove
+  </div>
+  <div class="nav-tab" onclick="showPanel('ans')" id="tab-ans">
+    <span class="nav-icon">◎</span> ANS+ / Nawigacja
+  </div>
+  <div class="nav-tab" onclick="showPanel('safety')" id="tab-safety">
+    <span class="nav-icon">⬛</span> Safety / PROFIsafe
+  </div>
+</nav>
+
+<main>
+
+<!-- ==================== AKTUALNY PROBLEM ==================== -->
+<div class="panel" id="panel-problem">
+
+  <div style="background:var(--red2);border:1px solid var(--red);border-radius:10px;padding:14px 18px;margin-bottom:20px;display:flex;gap:12px;align-items:flex-start">
+    <span style="font-size:20px;flex-shrink:0">🔴</span>
+    <div>
+      <div style="font-size:14px;font-weight:600;color:var(--red);margin-bottom:4px">AMR X550 nie uruchamia trybu AUTO</div>
+      <div style="font-size:12px;color:var(--text2);line-height:1.6">Safety F-IO passivated · ACK_REI=FALSE · ANS+ error 2848 · Safety program MC: INCONSISTENT<br>
+      Zidentyfikowane przez: Przemysław Lutowski · Ostatnia aktualizacja: czerwiec 2026</div>
+    </div>
+  </div>
+
+  <div style="font-size:11px;font-family:var(--mono);color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px">Ścieżka diagnostyczna — sprawdzaj po kolei ▸ kliknij krok aby oznaczyć</div>
+
+  <div id="steps-container">
+
+    <!-- KROK 0 - NOWE ODKRYCIE -->
+    <div class="diag-step" id="step-0" onclick="toggleStep(0)">
+      <div class="diag-hdr">
+        <div class="diag-num" style="background:var(--red);color:#0a0a0a">!</div>
+        <div class="diag-title">Safety program MC — INCONSISTENT (nowe odkrycie)</div>
+        <div class="diag-state" id="state-0">⬜ do zrobienia</div>
+      </div>
+      <div class="diag-body" id="body-0">
+        <div style="background:var(--red2);border:1px solid var(--red);border-radius:6px;padding:10px 12px;margin-bottom:10px;font-size:12px;color:var(--red)">
+          ⚠ Z eksportu TIA Portal (MC__CPU_1518F.pdf) wynika że program safety MC jest <strong>INCONSISTENT</strong>. Oznacza to że kod safety na CPU może nie odpowiadać projektowi — to może być pierwotna przyczyna całego problemu.
+        </div>
+        <div class="diag-steps">
+          <div class="ds"><span class="ds-n">1.</span><span>Otwórz projekt MC w TIA Portal V18</span></div>
+          <div class="ds"><span class="ds-n">2.</span><span>W drzewie projektu kliknij prawym na <code>MC [CPU 1518F-4]</code> → <strong>Compile → Hardware and software (only changes)</strong></span></div>
+          <div class="ds"><span class="ds-n">3.</span><span>Sprawdź czy kompilacja safety przechodzi bez błędów. Jeśli są błędy — to jest pierwotna przyczyna</span></div>
+          <div class="ds"><span class="ds-n">4.</span><span>Jeśli kompilacja OK → wgraj projekt na MC: <strong>Download to device</strong></span></div>
+          <div class="ds"><span class="ds-n">5.</span><span>Sprawdź w TIA Portal Online czy Collective F-Signature jest spójna po kompilacji</span></div>
+        </div>
+        <div style="margin-top:10px">
+          <span class="badge badge-gray">STEP 7 Safety V18 SP1</span>
+          <span class="badge badge-gray">OB123 FOB_RTG1 · FB1 Main_Safety_RTG1</span>
+          <span class="badge badge-red">priorytet: NAJWYŻSZY</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- KROK 1 -->
+    <div class="diag-step" id="step-1" onclick="toggleStep(1)">
+      <div class="diag-hdr">
+        <div class="diag-num">1</div>
+        <div class="diag-title">Kolejność startu — MC musi być uruchomiony przed CC</div>
+        <div class="diag-state" id="state-1">⬜ do zrobienia</div>
+      </div>
+      <div class="diag-body" id="body-1">
+        <div style="font-size:12px;color:var(--text2);margin-bottom:10px">Z buforu diagnostycznego CC (25 maj, zdarzenia #370→#350): CC uruchomione przed MC powoduje kaskadę <code>Link down on all IO controller ports</code> → F-IO passivated na wszystkich urządzeniach.</div>
+        <div class="diag-steps">
+          <div class="ds"><span class="ds-n">1.</span><span>Wyłącz całkowicie AMR X550 (CC)</span></div>
+          <div class="ds"><span class="ds-n">2.</span><span>Uruchom szafę MC (<code>CPU 1518F-4 PN/DP MFP</code>) → poczekaj na zielony RUN</span></div>
+          <div class="ds"><span class="ds-n">3.</span><span>Sprawdź że AP Scalance W774-1 działają i IWLAN aktywny</span></div>
+          <div class="ds"><span class="ds-n">4.</span><span>Dopiero teraz uruchom AMR (CC: <code>CPU 1505SP F</code>)</span></div>
+          <div class="ds"><span class="ds-n">5.</span><span>Sprawdź bufor diagnostyczny CC — NIE powinno być <code>Link down on all IO controller ports</code> po starcie</span></div>
+        </div>
+        <div style="margin-top:10px">
+          <span class="badge badge-teal">Potwierdzone: tak było przy ostatnim teście (25 maj)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- KROK 2 -->
+    <div class="diag-step" id="step-2" onclick="toggleStep(2)">
+      <div class="diag-hdr">
+        <div class="diag-num">2</div>
+        <div class="diag-title">Okablowanie ACK_GL.ACK — z czego jest podłączone?</div>
+        <div class="diag-state" id="state-2">⬜ do zrobienia</div>
+      </div>
+      <div class="diag-body" id="body-2">
+        <div style="font-size:12px;color:var(--text2);margin-bottom:10px">W buforze MC: <code>ACK := FALSE</code> — wejście bloku <code>ACK_GL (F_ACK_GI)</code> w programie SafetyAGV jest podłączone na stałe FALSE lub sygnał <code>comReintegration</code> z MC nie dociera do CC.</div>
+        <div class="diag-steps">
+          <div class="ds"><span class="ds-n">1.</span><span>Otwórz TIA Portal → projekt CC → Safety program <code>SafetyAGV</code></span></div>
+          <div class="ds"><span class="ds-n">2.</span><span>Znajdź blok <code>ACK_GL (F_ACK_GI)</code> → sprawdź wejście <code>ACK</code></span></div>
+          <div class="ds"><span class="ds-n">3.</span><span>Wejście ACK MUSI być podłączone do zmiennej <code>comReintegration</code> z instancji bloku <code>LSimoveC_Vehicle_Com_MC_PLC</code></span></div>
+          <div class="ds"><span class="ds-n">4.</span><span>Jeśli ACK podłączone na stałe FALSE lub do złej zmiennej → popraw okablowanie i skompiluj projekt safety</span></div>
+          <div class="ds"><span class="ds-n">5.</span><span>W trybie Online sprawdź wartość <code>comReintegration</code> — czy MC wysyła TRUE gdy chce zezwolić na reintegrację</span></div>
+        </div>
+        <div style="margin-top:8px">
+          <div style="background:var(--bg3);border-radius:6px;padding:8px 10px;font-family:var(--mono);font-size:11px;color:var(--text2)">
+            Adresy PROFINET MC→CC (z projektu TIA):<br>
+            Standard: MC O 800-899 → CC I 700-799 (100 Bytes) [03_MC>>CC]<br>
+            F-Safety: MC O 1800-1811 → CC I 1700-1711 (12 Bytes) [01F_MC>>CC]
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KROK 3 -->
+    <div class="diag-step" id="step-3" onclick="toggleStep(3)">
+      <div class="diag-hdr">
+        <div class="diag-num">3</div>
+        <div class="diag-title">Kody alarmów napędów #12514 / #45559</div>
+        <div class="diag-state" id="state-3">⬜ do zrobienia</div>
+      </div>
+      <div class="diag-body" id="body-3">
+        <div style="font-size:12px;color:var(--text2);margin-bottom:10px">Kody pojawiają się cyklicznie na <code>Drive_Left</code> i <code>Drive_Right</code> (PDC600F). Event ID: <code>16#30E2:B1F7</code> — Maintenance demanded. Mogą blokować reintegrację safety nawet po poprawnym ACK.</div>
+        <div class="diag-steps">
+          <div class="ds"><span class="ds-n">1.</span><span>TIA Portal → Online → <code>Drive_Left [PDC600F]</code> slot 1.2 → Diagnostics</span></div>
+          <div class="ds"><span class="ds-n">2.</span><span>TIA Portal → Online → <code>Drive_Right [PDC600F]</code> slot 1.1 → Diagnostics</span></div>
+          <div class="ds"><span class="ds-n">3.</span><span>Odczytaj pełne opisy alarmów #12514 i #45559 z Diagnostic Buffer napędów</span></div>
+          <div class="ds"><span class="ds-n">4.</span><span>Sprawdź w dokumentacji SIMATIC MICRO-DRIVE PDC600F znaczenie kodów</span></div>
+        </div>
+        <div style="margin-top:8px">
+          <div style="background:var(--bg3);border-radius:6px;padding:8px 10px;font-family:var(--mono);font-size:11px;color:var(--text2)">
+            Drive_Left:  F-addr 1300 · I 1300-1308 · standard I 300-317 / O 300-309<br>
+            Drive_Right: F-addr 1400 · I 1400-1408 · standard I 400-417 / O 400-409
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KROK 4 -->
+    <div class="diag-step" id="step-4" onclick="toggleStep(4)">
+      <div class="diag-hdr">
+        <div class="diag-num">4</div>
+        <div class="diag-title">Reintegracja safety — procedura po naprawieniu przyczyny</div>
+        <div class="diag-state" id="state-4">⬜ do zrobienia</div>
+      </div>
+      <div class="diag-body" id="body-4">
+        <div style="font-size:12px;color:var(--text2);margin-bottom:10px">Wykonać dopiero po potwierdzeniu kroków 0–3. Reintegracja bez naprawy przyczyny jest tymczasowa.</div>
+        <div class="diag-steps">
+          <div class="ds"><span class="ds-n">1.</span><span>Upewnij się że kolejność startu jest poprawna (MC → WiFi → CC)</span></div>
+          <div class="ds"><span class="ds-n">2.</span><span>Wykonaj <code>CPU STOP → STARTUP → RUN</code> na CC</span></div>
+          <div class="ds"><span class="ds-n">3.</span><span>Sprawdź czy MC wysyła sygnał <code>comReintegration = TRUE</code> do CC</span></div>
+          <div class="ds"><span class="ds-n">4.</span><span>Monitoruj w TIA Portal Online instancje F-urządzeń — sprawdź <code>ACK_REI</code> i <code>PASS_OUT</code></span></div>
+          <div class="ds"><span class="ds-n">5.</span><span>Dla wszystkich urządzeń F powinno nastąpić: <code>ACK_REI = TRUE</code>, <code>PASS_OUT = TRUE</code></span></div>
+          <div class="ds"><span class="ds-n">6.</span><span>Urządzenia F: microscan3_1 (142), microscan3_2 (162), drive_left (1300), drive_right (1400)</span></div>
+        </div>
+        <div style="margin-top:8px;font-family:var(--mono);font-size:11px;background:var(--bg3);padding:8px 10px;border-radius:6px;color:var(--text2)">
+          F-OB: FOB_RTG1 [OB123] · cykl 100ms · warn 110ms · max 120ms<br>
+          F-source MC: adres 100 · Safety V2.1
+        </div>
+      </div>
+    </div>
+
+    <!-- KROK 5 -->
+    <div class="diag-step" id="step-5" onclick="toggleStep(5)">
+      <div class="diag-hdr">
+        <div class="diag-num">5</div>
+        <div class="diag-title">ANS+ — weryfikacja konfiguracji mapy hala.yaml</div>
+        <div class="diag-state" id="state-5">⬜ do zrobienia</div>
+      </div>
+      <div class="diag-body" id="body-5">
+        <div style="font-size:12px;color:var(--text2);margin-bottom:10px">Błąd ANS+ 2848 | Motion | Disabled może być skutkiem passivation safety (krok 4) lub osobnym problemem konfiguracji mapy. Sprawdzić po naprawie safety.</div>
+        <div class="diag-steps">
+          <div class="ds"><span class="ds-n">1.</span><span>ANS+ ET → Parameters → user_def: <code>Motion Static Loader → Map File Path = "../atlas/hala.yaml"</code></span></div>
+          <div class="ds"><span class="ds-n">2.</span><span><code>Route Map → Global Frame Id = "hala.map"</code> — nazwy muszą być identyczne</span></div>
+          <div class="ds"><span class="ds-n">3.</span><span>Sprawdź fizycznie pliki na urządzeniu: <code>../atlas/hala.yaml</code> i <code>../atlas/hala.map</code></span></div>
+          <div class="ds"><span class="ds-n">4.</span><span>Jeśli zmiana → Save → Deployment → restart ANS+</span></div>
+          <div class="ds"><span class="ds-n">5.</span><span>Poczekaj na pełną lokalizację ANS+ zanim spróbujesz uruchomić AUTO</span></div>
+        </div>
+        <div style="margin-top:8px">
+          <span class="badge badge-green">hala.yaml / hala.map — potwierdzone jako istniejące</span>
+          <span class="badge badge-gray">skanery Upside Down = yes</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- PODSUMOWANIE STATUSU -->
+  <div style="margin-top:20px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px 16px">
+    <div style="font-size:11px;font-family:var(--mono);color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">Status weryfikacji</div>
+    <div id="progress-summary" style="font-size:12px;color:var(--text2)">
+      Kliknij kroki powyżej aby oznaczyć postęp weryfikacji.
+    </div>
+    <button class="btn" onclick="resetSteps()" style="margin-top:10px">↺ Reset wszystkich kroków</button>
+  </div>
+
+</div>
+
+<!-- ==================== DASHBOARD ==================== -->
+<div class="panel active" id="panel-dashboard">
+
+  <div class="grid3" style="margin-bottom:20px">
+    <div class="stat-card ok">
+      <div class="stat-val">RUN</div>
+      <div class="stat-lbl">Status CC (S7-1515F)</div>
+    </div>
+    <div class="stat-card ok">
+      <div class="stat-val">RUN</div>
+      <div class="stat-lbl">Status MC (S7-1518F)</div>
+    </div>
+    <div class="stat-card warn">
+      <div class="stat-val">PASS</div>
+      <div class="stat-lbl">Safety F-IO</div>
+    </div>
+    <div class="stat-card ok">
+      <div class="stat-val">5 GHz</div>
+      <div class="stat-lbl">IWLAN (iPCF)</div>
+    </div>
+    <div class="stat-card ok">
+      <div class="stat-val">OK</div>
+      <div class="stat-lbl">ANS+ hala.yaml</div>
+    </div>
+    <div class="stat-card warn">
+      <div class="stat-val">ACK?</div>
+      <div class="stat-lbl">Reintegracja safety</div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <div class="section-hdr">urządzenia PROFINET</div>
+      <div class="card" style="padding:14px 16px">
+        <div class="device-row">
+          <div class="device-dot dot-green"></div>
+          <div class="device-name">microscan3_1</div>
+          <div class="device-detail">F-addr: 142</div>
+          <div class="device-status" style="color:var(--green)">OK</div>
+        </div>
+        <div class="device-row">
+          <div class="device-dot dot-green"></div>
+          <div class="device-name">microscan3_2</div>
+          <div class="device-detail">F-addr: 162</div>
+          <div class="device-status" style="color:var(--green)">OK</div>
+        </div>
+        <div class="device-row">
+          <div class="device-dot dot-amber"></div>
+          <div class="device-name">drive_left (PDC600F)</div>
+          <div class="device-detail">F-addr: 1300 · #12514</div>
+          <div class="device-status" style="color:var(--amber)">ALARM</div>
+        </div>
+        <div class="device-row">
+          <div class="device-dot dot-amber"></div>
+          <div class="device-name">drive_right (PDC600F)</div>
+          <div class="device-detail">F-addr: 1400 · #45559</div>
+          <div class="device-status" style="color:var(--amber)">ALARM</div>
+        </div>
+        <div class="device-row">
+          <div class="device-dot dot-green"></div>
+          <div class="device-name">SCALANCE W734-1 (IWLAN)</div>
+          <div class="device-detail">klient bezprzewodowy</div>
+          <div class="device-status" style="color:var(--green)">OK</div>
+        </div>
+        <div class="device-row">
+          <div class="device-dot dot-green"></div>
+          <div class="device-name">SCALANCE XB208</div>
+          <div class="device-detail">switch pokładowy</div>
+          <div class="device-status" style="color:var(--green)">OK</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="section-hdr">kanały F-CPU (PROFIsafe)</div>
+      <div class="card" style="padding:14px 16px">
+        <div class="device-row">
+          <div class="device-dot dot-amber"></div>
+          <div class="device-name">MC.01F_MC→CC</div>
+          <div class="device-detail">F-monitoring: 500ms</div>
+          <div class="device-status" style="color:var(--amber)">WATCHDOG</div>
+        </div>
+        <div class="device-row">
+          <div class="device-dot dot-amber"></div>
+          <div class="device-name">ACK_GL (F_ACK_GI)</div>
+          <div class="device-detail">ACK_REI = FALSE</div>
+          <div class="device-status" style="color:var(--red)">PASSIVATED</div>
+        </div>
+        <div class="device-row">
+          <div class="device-dot dot-green"></div>
+          <div class="device-name">microscan3 channelProtField1</div>
+          <div class="device-detail">kanał 1 aktywny</div>
+          <div class="device-status" style="color:var(--green)">1</div>
+        </div>
+        <div class="device-row">
+          <div class="device-dot dot-gray"></div>
+          <div class="device-name">microscan3 channelProtField2</div>
+          <div class="device-detail">kanał 2 nieaktywny</div>
+          <div class="device-status" style="color:var(--text3)">-2</div>
+        </div>
+      </div>
+
+      <div class="section-hdr">ANS+ / mapa</div>
+      <div class="card green" style="padding:14px 16px">
+        <div class="device-row">
+          <div class="device-dot dot-green"></div>
+          <div class="device-name">Motion Static Loader</div>
+          <div class="device-detail">../atlas/hala.yaml</div>
+          <div class="device-status" style="color:var(--green)">OK</div>
+        </div>
+        <div class="device-row">
+          <div class="device-dot dot-green"></div>
+          <div class="device-name">Route Map Frame</div>
+          <div class="device-detail">hala.map</div>
+          <div class="device-status" style="color:var(--green)">OK</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-hdr">akumulatory</div>
+  <div class="grid3">
+    <div class="card" style="padding:14px 16px">
+      <div class="card-title">Varta Easy Blade 48 (×4)</div>
+      <div class="card-body">LiFePO4 · 48V nom. (51.2V) · 116 Ah łącznie</div>
+      <div class="progress-bar" style="margin-top:10px"><div class="progress-fill" style="width:72%"></div></div>
+      <div style="font-size:11px;color:var(--text3);margin-top:4px;font-family:var(--mono)">~72% pojemności</div>
+    </div>
+    <div class="card" style="padding:14px 16px">
+      <div class="card-title">Ładowarka Delta Energy</div>
+      <div class="card-body">230 VAC · ładowanie przewodowe · BMS CANOpen aktywny</div>
+    </div>
+    <div class="card" style="padding:14px 16px">
+      <div class="card-title">Komputer IPC520A</div>
+      <div class="card-body">Nvidia Xavier NX · zasilanie WYŁĄCZONE · brak karty SDmicro</div>
+      <span class="badge badge-amber" style="margin-top:8px;display:inline-block">wymaga konfiguracji</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- ==================== STARTUP ==================== -->
+<div class="panel" id="panel-startup">
+
+  <div class="card blue" style="margin-bottom:20px">
+    <div class="card-title">⚠ Krytyczna kolejność uruchamiania</div>
+    <div class="card-body">CC włączone PRZED MC powoduje kaskadę błędów PROFIsafe (F-IO passivated na wszystkich urządzeniach). Zawsze stosuj poniższą kolejność.</div>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <div class="section-hdr">procedura — technik serwisowy</div>
+      <div class="card">
+        <ul class="checklist" id="checklist-tech">
+          <li onclick="toggleCheck(this)">
+            <div class="chk"></div>
+            <div class="step-num">01</div>
+            <div class="step-body">
+              <div class="step-title">Włącz szafę zasilającą MC</div>
+              <div class="step-detail">Sterownik S7-1518F OpenController – poczekaj na RUN (zielona dioda LED)</div>
+            </div>
+          </li>
+          <li onclick="toggleCheck(this)">
+            <div class="chk"></div>
+            <div class="step-num">02</div>
+            <div class="step-body">
+              <div class="step-title">Sprawdź punkty dostępowe IWLAN</div>
+              <div class="step-detail">5× AP Scalance W774-1 · wszystkie aktywne · tryb iPCF włączony · pasmo 5 GHz</div>
+            </div>
+          </li>
+          <li onclick="toggleCheck(this)">
+            <div class="chk"></div>
+            <div class="step-num">03</div>
+            <div class="step-body">
+              <div class="step-title">Włącz AMR X550 (napięcie główne)</div>
+              <div class="step-detail">MAIN SWITCH 48 VDC · poczekaj na inicjalizację CC (S7-1515F SP2)</div>
+            </div>
+          </li>
+          <li onclick="toggleCheck(this)">
+            <div class="chk"></div>
+            <div class="step-num">04</div>
+            <div class="step-body">
+              <div class="step-title">Sprawdź HMI_1 — brak aktywnych alarmów</div>
+              <div class="step-detail">Panel HMI_1 nie powinien pokazywać F-IO passivated ani PROFIsafe inactive</div>
+            </div>
+          </li>
+          <li onclick="toggleCheck(this)">
+            <div class="chk"></div>
+            <div class="step-num">05</div>
+            <div class="step-body">
+              <div class="step-title">Uruchom ANS+</div>
+              <div class="step-detail">Sprawdź że mapa to hala.yaml / hala.map · poczekaj na lokalizację</div>
+            </div>
+          </li>
+          <li onclick="toggleCheck(this)">
+            <div class="chk"></div>
+            <div class="step-num">06</div>
+            <div class="step-body">
+              <div class="step-title">Potwierdź lokalizację AMR</div>
+              <div class="step-detail">Zielony status lokalizacji w ANS+ · brak błędu 2848 | Motion | Disabled</div>
+            </div>
+          </li>
+          <li onclick="toggleCheck(this)">
+            <div class="chk"></div>
+            <div class="step-num">07</div>
+            <div class="step-body">
+              <div class="step-title">Włącz tryb AUTO</div>
+              <div class="step-detail">Przez panel HMI lub Master Control · sprawdź że MC wysyła zezwolenie</div>
+            </div>
+          </li>
+        </ul>
+        <div style="margin-top:12px;display:flex;gap:8px">
+          <button class="btn" onclick="resetChecklist('checklist-tech')">↺ Reset listy</button>
+          <button class="btn btn-accent" onclick="checkAll('checklist-tech')">✓ Zaznacz wszystko</button>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-hdr">procedura — programista PLC</div>
+      <div class="card">
+        <ul class="checklist" id="checklist-plc">
+          <li onclick="toggleCheck(this)">
+            <div class="chk"></div>
+            <div class="step-num">01</div>
+            <div class="step-body">
+              <div class="step-title">Uruchom MC → sprawdź bufor diagnostyczny</div>
+              <div class="step-detail">TIA Portal → Online → Diagnostics Buffer · brak błędów F-monitoring time exceeded na torze <code>MC.01F_MC>>CC</code></div>
+            </div>
+          </li>
+          <li onclick="toggleCheck(this)">
+            <div class="chk"></div>
+            <div class="step-num">02</div>
+            <div class="step-body">
+              <div class="step-title">Uruchom CC → sprawdź bufor CC</div>
+              <div class="step-detail">CPU 1505SP F · brak <code>Link down on all IO controller ports</code> po starcie · brak <code>F-IO passivated</code></div>
+            </div>
+          </li>
+          <li onclick="toggleCheck(this)">
+            <div class="chk"></div>
+            <div class="step-num">03</div>
+            <div class="step-body">
+              <div class="step-title">Sprawdź instancję ACK_GL</div>
+              <div class="step-detail">W Safety programie SafetyAGV → blok <code>ACK_GL (F_ACK_GI)</code> · wejście <code>ACK</code> musi być podłączone do <code>comReintegration</code> z Vehicle_Com_MC_PLC, NIE do stałego FALSE</div>
+            </div>
+          </li>
+          <li onclick="toggleCheck(this)">
+            <div class="chk"></div>
+            <div class="step-num">04</div>
+            <div class="step-body">
+              <div class="step-title">Zweryfikuj stan napędów</div>
+              <div class="step-detail">W instancjach <code>LSimoveC_SafetyDrivePdc</code> dla drive_left i drive_right: <code>ACK_NEC</code>, <code>ACK_REI</code>, <code>PASS_OUT</code> · jeśli ACK_NEC=TRUE → wymagana reintegracja</div>
+            </div>
+          </li>
+          <li onclick="toggleCheck(this)">
+            <div class="chk"></div>
+            <div class="step-num">05</div>
+            <div class="step-body">
+              <div class="step-title">Sprawdź kody alarmów napędów #12514 / #45559</div>
+              <div class="step-detail">MICRO-DRIVE PDC600F · w dokumentacji napędów zidentyfikuj przyczynę · może blokować reintegrację safety</div>
+            </div>
+          </li>
+          <li onclick="toggleCheck(this)">
+            <div class="chk"></div>
+            <div class="step-num">06</div>
+            <div class="step-body">
+              <div class="step-title">Wykonaj reintegrację safety</div>
+              <div class="step-detail">Po usunięciu przyczyny: <code>CPU STOP → STARTUP → RUN</code> → zbocze narastające na ACK w ACK_GL → sprawdź ACK_REI=TRUE na wszystkich urządzeniach F</div>
+            </div>
+          </li>
+          <li onclick="toggleCheck(this)">
+            <div class="chk"></div>
+            <div class="step-num">07</div>
+            <div class="step-body">
+              <div class="step-title">Zweryfikuj parametry PROFIsafe</div>
+              <div class="step-detail">F-Dest_Add w projekcie = adres na urządzeniu · F-monitoring time MC=500ms CC=300ms (potwierdzone OK) · F-Source_Add spójne</div>
+            </div>
+          </li>
+        </ul>
+        <div style="margin-top:12px;display:flex;gap:8px">
+          <button class="btn" onclick="resetChecklist('checklist-plc')">↺ Reset listy</button>
+          <button class="btn btn-accent" onclick="checkAll('checklist-plc')">✓ Zaznacz wszystko</button>
+        </div>
+      </div>
+
+      <div class="section-hdr">zatrzymanie awaryjne</div>
+      <div class="card red">
+        <div class="card-title">Tryb jazdy ręcznej — UWAGA</div>
+        <div class="card-body">W AMR X550 dezaktywowana jest reakcja na naruszenie strefy bezpieczeństwa skanerów laserowych w trybie jazdy ręcznej (wąski korytarz przy hali 4A). <strong>Nie stosować trybu ręcznego na otwartej przestrzeni bez nadzoru.</strong></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== DIAGNOSTYKA ==================== -->
+<div class="panel" id="panel-diagnostics">
+
+  <div class="search-wrap">
+    <span class="search-icon">⌕</span>
+    <input type="text" id="errorSearch" placeholder="Wpisz kod błędu lub opis... np. PROFIsafe, F-IO passivated, 2848" oninput="filterErrors()">
+  </div>
+
+  <div id="errorList">
+
+    <div class="error-item" data-tags="profisafe fio passivated safety">
+      <div class="error-header" onclick="toggleError(this)">
+        <div class="error-code">F-IO passivated</div>
+        <div class="error-title">Safety F-IO w stanie passivation — napędy/skanery nie odpowiadają</div>
+        <span class="badge badge-red">KRYTYCZNY</span>
+        <div class="error-toggle">▾</div>
+      </div>
+      <div class="error-body">
+        <div style="margin-bottom:10px"><span class="badge badge-gray">microscan3_1 F:142</span><span class="badge badge-gray">microscan3_2 F:162</span><span class="badge badge-gray">drive_left F:1300</span><span class="badge badge-gray">drive_right F:1400</span></div>
+        <div class="fix-step"><div class="fix-num">1.</div><div>Sprawdź czy CC było uruchomione PO MC i sieci WiFi. Jeśli nie — zatrzymaj CC, poczekaj na pełny RUN MC, uruchom CC ponownie.</div></div>
+        <div class="fix-step"><div class="fix-num">2.</div><div>Sprawdź bufor diagnostyczny CC — czy po ponownym starcie nadal są zdarzenia <code>Link down on all IO controller ports</code>?</div></div>
+        <div class="fix-step"><div class="fix-num">3.</div><div>W TIA Portal → Safety program SafetyAGV → blok <code>ACK_GL</code>: wejście <code>ACK</code> musi przez co najmniej 1 cykl przyjąć wartość TRUE (zbocze narastające).</div></div>
+        <div class="fix-step"><div class="fix-num">4.</div><div>Sprawdź w instancjach <code>LSimoveC_SafetyDrivePdc</code>: <code>ACK_REI</code> powinno przejść na TRUE po reintegracji. Jeśli nie — sprawdź kody alarmów napędów #12514/#45559.</div></div>
+        <div class="fix-step"><div class="fix-num">5.</div><div>Jeśli problem wraca cyklicznie — przyczyna może być w parametrach PROFIsafe (F-Dest_Add, F-Source_Add). Porównaj projekt TIA Portal z adresami fizycznymi urządzeń.</div></div>
+      </div>
+    </div>
+
+    <div class="error-item" data-tags="fmonitoring time exceeded profisafe cpu flink">
+      <div class="error-header" onclick="toggleError(this)">
+        <div class="error-code">16#0D:75D4</div>
+        <div class="error-title">F-monitoring time exceeded — kanał MC→CC</div>
+        <span class="badge badge-red">KRYTYCZNY</span>
+        <div class="error-toggle">▾</div>
+      </div>
+      <div class="error-body">
+        <div style="margin-bottom:8px;font-size:12px;color:var(--text3)">Moduł: <code>MC / MC.01F_MC>>CC</code> · F-runtime group 1 · HW ID widoczne w buforze MC</div>
+        <div class="fix-step"><div class="fix-num">1.</div><div>Timeouty potwierdzone jako OK: MC=500ms, CC=300ms. Przyczyną jest brak odpowiedzi CC, nie zbyt krótki timeout.</div></div>
+        <div class="fix-step"><div class="fix-num">2.</div><div>Sprawdź czy CC było w stanie RUN w momencie wystąpienia błędu. Obejrzyj bufor CC pod kątem zdarzeń tuż PRZED godziną pierwszego błędu MC.</div></div>
+        <div class="fix-step"><div class="fix-num">3.</div><div>Zweryfikuj połączenie sieciowe PROFINET między MC a CC (kabel, switch, adresy IP). Uruchom PING z MC do CC.</div></div>
+        <div class="fix-step"><div class="fix-num">4.</div><div>W TIA Portal sprawdź parametry połączenia F-CPU→F-CPU: <code>DP_DP_ID</code>, <code>UUID</code> — muszą być spójne po obu stronach.</div></div>
+      </div>
+    </div>
+
+    <div class="error-item" data-tags="2848 motion disabled ans navigation auto">
+      <div class="error-header" onclick="toggleError(this)">
+        <div class="error-code">ANS+ 2848</div>
+        <div class="error-title">Motion | Disabled — ANS+ nie pozwala na ruch</div>
+        <span class="badge badge-red">KRYTYCZNY</span>
+        <div class="error-toggle">▾</div>
+      </div>
+      <div class="error-body">
+        <div class="fix-step"><div class="fix-num">1.</div><div>Błąd 2848 pojawia się gdy safety jest w stanie passivation. Najpierw napraw passivation F-IO (patrz wyżej), potem sprawdź ponownie ANS+.</div></div>
+        <div class="fix-step"><div class="fix-num">2.</div><div>Sprawdź plik mapy: <code>Motion Static Loader → Map File Path</code> musi wskazywać na <code>../atlas/hala.yaml</code> (NIE NbgShowroom.yaml).</div></div>
+        <div class="fix-step"><div class="fix-num">3.</div><div>Sprawdź <code>Route Map → Global Frame Id</code> = <code>hala.map</code>. Obie nazwy muszą być identyczne.</div></div>
+        <div class="fix-step"><div class="fix-num">4.</div><div>Zrestartuj ANS+ po zmianie parametrów. Poczekaj na pełną lokalizację zanim włączysz AUTO.</div></div>
+      </div>
+    </div>
+
+    <div class="error-item" data-tags="link down io controller profinet">
+      <div class="error-header" onclick="toggleError(this)">
+        <div class="error-code">IO device failure</div>
+        <div class="error-title">Link down on all IO controller ports — utrata sieci PROFINET</div>
+        <span class="badge badge-amber">WTÓRNY</span>
+        <div class="error-toggle">▾</div>
+      </div>
+      <div class="error-body">
+        <div style="margin-bottom:8px;font-size:12px;color:var(--text3)">Pojawia się na: drive_right, drive_left, microscan3_1, microscan3_2, switch, switch_1, iwlan_client</div>
+        <div class="fix-step"><div class="fix-num">1.</div><div>To jest SKUTEK, nie przyczyna. Pojawia się gdy CC startuje bez MC lub gdy F-CPU MC→CC traci komunikację.</div></div>
+        <div class="fix-step"><div class="fix-num">2.</div><div>Napraw kolejność startu (MC przed CC). Po poprawnym starcie Link down nie powinno się pojawiać.</div></div>
+        <div class="fix-step"><div class="fix-num">3.</div><div>Jeśli Link down pojawia się mimo poprawnej kolejności — sprawdź fizyczne połączenia PROFINET, switch XB208 i SCALANCE W734-1.</div></div>
+      </div>
+    </div>
+
+    <div class="error-item" data-tags="profisafe communication inactive">
+      <div class="error-header" onclick="toggleError(this)">
+        <div class="error-code">PROFIsafe inactive</div>
+        <div class="error-title">PROFIsafe communication inactive</div>
+        <span class="badge badge-amber">WTÓRNY</span>
+        <div class="error-toggle">▾</div>
+      </div>
+      <div class="error-body">
+        <div class="fix-step"><div class="fix-num">1.</div><div>Skutek utraty PROFINET lub błędnego startu. Po naprawie Link down, PROFIsafe wraca automatycznie — ale safety pozostaje passivated do czasu ACK.</div></div>
+        <div class="fix-step"><div class="fix-num">2.</div><div>Sprawdź F-Dest_Add każdego urządzenia F: musi zgadzać się z adresem fizycznym ustawionym na urządzeniu (microscan3, PDC600F).</div></div>
+      </div>
+    </div>
+
+    <div class="error-item" data-tags="user data failure hardware component mc">
+      <div class="error-header" onclick="toggleError(this)">
+        <div class="error-code">User data failure</div>
+        <div class="error-title">User data failure of hardware component — MC.02_SYSTEM_GENERATED_F-CD</div>
+        <span class="badge badge-amber">OSTRZEŻENIE</span>
+        <div class="error-toggle">▾</div>
+      </div>
+      <div class="error-body">
+        <div class="fix-step"><div class="fix-num">1.</div><div>Moduł <code>MC.02_SYSTEM_GENERATED_F-CD</code> jest generowany automatycznie przez Safety. Błąd sugeruje niezgodność konfiguracji hardware w projekcie ze stanem rzeczywistym.</div></div>
+        <div class="fix-step"><div class="fix-num">2.</div><div>Typowa przyczyna: błędny deployment lub wymiana urządzenia bez aktualizacji projektu. Sprawdź wersję projektu TIA Portal vs rzeczywisty hardware.</div></div>
+        <div class="fix-step"><div class="fix-num">3.</div><div>Wykonaj pełny hardware detection w TIA Portal Online i porównaj z projektem.</div></div>
+      </div>
+    </div>
+
+    <div class="error-item" data-tags="maintenance demanded 12514 45559 drive napedy">
+      <div class="error-header" onclick="toggleError(this)">
+        <div class="error-code">#12514 / #45559</div>
+        <div class="error-title">Maintenance demanded — napędy MICRO-DRIVE PDC600F</div>
+        <span class="badge badge-amber">DO ZBADANIA</span>
+        <div class="error-toggle">▾</div>
+      </div>
+      <div class="error-body">
+        <div style="margin-bottom:8px;font-size:12px;color:var(--text3)">Pojawia się na drive_left (slot 1.2) i drive_right (slot 1.1) · Event ID: <code>16#30E2:B1F7</code></div>
+        <div class="fix-step"><div class="fix-num">1.</div><div>Kody nie są zidentyfikowane w dokumentacji projektu. Sprawdź w manuale MICRO-DRIVE PDC600F (Siemens 6BK1630-2AA60-0AA0) znaczenie kodów #12514 i #45559.</div></div>
+        <div class="fix-step"><div class="fix-num">2.</div><div>Mogą wskazywać: przekroczenie temperatury, przetężenie, błąd enkodera, lub parametr wymagający ustawienia przy pierwszym uruchomieniu.</div></div>
+        <div class="fix-step"><div class="fix-num">3.</div><div>Sprawdź w TIA Portal → Drive → Diagnostics dla obu napędów — tam będzie pełna historia alarmów z opisami.</div></div>
+      </div>
+    </div>
+
+    <div class="error-item" data-tags="ack rei false reintegracja safety">
+      <div class="error-header" onclick="toggleError(this)">
+        <div class="error-code">ACK_REI=FALSE</div>
+        <div class="error-title">Urządzenia F oczekują na reintegrację — ACK nie przychodzi</div>
+        <span class="badge badge-red">BLOKADA AUTO</span>
+        <div class="error-toggle">▾</div>
+      </div>
+      <div class="error-body">
+        <div class="fix-step"><div class="fix-num">1.</div><div>Sprawdź okablowanie wejścia <code>ACK</code> bloku <code>ACK_GL (F_ACK_GI)</code> w SafetyAGV. Musi być podłączone do sygnału <code>comReintegration</code> z bloku <code>LSimoveC_Vehicle_Com_MC_PLC</code>.</div></div>
+        <div class="fix-step"><div class="fix-num">2.</div><div>Sprawdź czy MC faktycznie wysyła sygnał reintegracji — w instancji <code>Vehicle_Com_MC_PLC</code> na CC sprawdź wyjście <code>comReintegration</code>.</div></div>
+        <div class="fix-step"><div class="fix-num">3.</div><div>Jako test: w trybie online wymuszenie zbocza narastającego na ACK_GL.ACK przez 1 cykl. Jeśli ACK_REI przejdzie na TRUE — problem w okablowaniu sygnału.</div></div>
+        <div class="fix-step"><div class="fix-num">4.</div><div>Pamiętaj: reintegracja działa tylko gdy przyczyna passivation została usunięta. Reset bez naprawy przyczyny jest tymczasowy.</div></div>
+      </div>
+    </div>
+
+    <div class="error-item" data-tags="niezgodnosc mapy ans nbgshowroom sala yaml map">
+      <div class="error-header" onclick="toggleError(this)">
+        <div class="error-code">ANS+ mapa</div>
+        <div class="error-title">Niezgodność pliku mapy w konfiguracji ANS+</div>
+        <span class="badge badge-amber">DEPLOYMENT</span>
+        <div class="error-toggle">▾</div>
+      </div>
+      <div class="error-body">
+        <div style="margin-bottom:8px;font-size:12px;color:var(--text3)">Historyczny problem: NbgShowroom.yaml vs sala.map → naprawione na hala.yaml/hala.map</div>
+        <div class="fix-step"><div class="fix-num">1.</div><div>W ANS+ ET → Parameters → user_def: <code>Motion Static Loader → Map File Path = "../atlas/hala.yaml"</code></div></div>
+        <div class="fix-step"><div class="fix-num">2.</div><div><code>Route Map → Global Frame Id = "hala.map"</code> — obie nazwy muszą być identyczne (bez rozszerzenia w Global Frame Id).</div></div>
+        <div class="fix-step"><div class="fix-num">3.</div><div>Sprawdź fizycznie czy pliki istnieją na urządzeniu: <code>../atlas/hala.yaml</code> i <code>../atlas/hala.map</code>.</div></div>
+        <div class="fix-step"><div class="fix-num">4.</div><div>Po zmianie: Save → Deployment → restart ANS+.</div></div>
+      </div>
+    </div>
+
+    <div class="error-item" data-tags="connection partner operating system not available mc">
+      <div class="error-header" onclick="toggleError(this)">
+        <div class="error-code">Connection n/a</div>
+        <div class="error-title">Connection to partner operating system — not yet available</div>
+        <span class="badge badge-amber">KOLEJNOŚĆ STARTU</span>
+        <div class="error-toggle">▾</div>
+      </div>
+      <div class="error-body">
+        <div class="fix-step"><div class="fix-num">1.</div><div>CC szuka MC w sieci ale MC jeszcze nie jest gotowy. To jest typowy objaw złej kolejności startu.</div></div>
+        <div class="fix-step"><div class="fix-num">2.</div><div>Rozwiązanie: uruchom MC co najmniej 30 sekund przed CC. Poczekaj na stabilny stan RUN MC.</div></div>
+      </div>
+    </div>
+
+    <div class="error-item" data-tags="iwlan ipcf roaming wifi scalance">
+      <div class="error-header" onclick="toggleError(this)">
+        <div class="error-code">IWLAN roaming</div>
+        <div class="error-title">Utrata połączenia WiFi podczas jazdy — przełączanie AP</div>
+        <span class="badge badge-blue">SIEĆ</span>
+        <div class="error-toggle">▾</div>
+      </div>
+      <div class="error-body">
+        <div class="fix-step"><div class="fix-num">1.</div><div>Sprawdź czy tryb iPCF jest aktywny na wszystkich 5 punktach AP Scalance W774-1. iPCF jest wymagany do szybkiego roamingu dla Simove AMR.</div></div>
+        <div class="fix-step"><div class="fix-num">2.</div><div>Do trasy ~110m wystarczą 2-3 AP. Sprawdź poziomy sygnału RSSI wzdłuż trasy — minimum -70 dBm.</div></div>
+        <div class="fix-step"><div class="fix-num">3.</div><div>Sprawdź konfigurację klienta W734-1 na AMR — pasmo 5 GHz (802.11a), iPCF aktywny, prawidłowe SSID i klucz szyfrowania.</div></div>
+      </div>
+    </div>
+
+    <div class="error-item" data-tags="hamulce silniki reczne przepychanie">
+      <div class="error-header" onclick="toggleError(this)">
+        <div class="error-code">Hamulce — ręczne</div>
+        <div class="error-title">Ręczne przepychanie AMR — hamulce silników nie zwalniają</div>
+        <span class="badge badge-blue">MECHANIKA</span>
+        <div class="error-toggle">▾</div>
+      </div>
+      <div class="error-body">
+        <div class="fix-step"><div class="fix-num">1.</div><div>Silniki Dunkenmotoren mają hamulce załączane przy braku napięcia (fail-safe). Bez zasilania AMR jest zablokowany.</div></div>
+        <div class="fix-step"><div class="fix-num">2.</div><div>Zwolnienie hamulców: panel HMI → funkcja awaryjna zwalniania hamulców. Wymaga przeszkolenia obsługi.</div></div>
+        <div class="fix-step"><div class="fix-num">3.</div><div>UWAGA: mechanizm ręcznego unoszenia zespołu napędowego NIE jest zaimplementowany w obecnej wersji X550. Wymaga modyfikacji konstrukcji.</div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ==================== BLOKI ==================== -->
+<div class="panel" id="panel-blocks">
+
+  <div class="block-filter" id="blockFilter">
+    <button class="filter-btn active" onclick="filterBlocks('all',this)">Wszystkie</button>
+    <button class="filter-btn" onclick="filterBlocks('safety',this)">Safety</button>
+    <button class="filter-btn" onclick="filterBlocks('nav',this)">Nawigacja</button>
+    <button class="filter-btn" onclick="filterBlocks('vehicle',this)">Vehicle</button>
+    <button class="filter-btn" onclick="filterBlocks('uc',this)">UC/Drive</button>
+    <button class="filter-btn" onclick="filterBlocks('com',this)">Komunikacja</button>
+    <button class="filter-btn" onclick="filterBlocks('vda',this)">VDA5050</button>
+  </div>
+
+  <div id="blockList">
+
+    <!-- SAFETY -->
+    <div class="block-card" data-cat="safety" onclick="toggleBlock(this)">
+      <div class="block-name">LSimoveC_SafetyDrivePdc <span>▾</span></div>
+      <div class="block-desc">Obsługa napędów PDC600F przez PROFIsafe · STO, SS1, SS2, SOS, SLS</div>
+      <span class="badge badge-red">Safety F-FBD</span><span class="badge badge-gray">drive_left · drive_right</span>
+      <div class="block-detail">
+<pre><code class="scl"><span class="cm">// Interfejs wejściowy</span>
+AntriebEingang : S_TEL31_IN   <span class="cm">// telegram PROFIsafe</span>
+STO  : Bool  <span class="cm">// Safe Torque Off</span>
+SS1  : Bool  <span class="cm">// Safe Stop 1</span>
+SLS  : Bool  <span class="cm">// Safely Limited Speed</span>
+Quittieren : Bool  <span class="cm">// potwierdzenie</span>
+
+<span class="cm">// Wewnętrzne FDBACK instances</span>
+instFdbackSTO.ACK_NEC  <span class="cm">// czy wymagane ACK</span>
+instFdbackSTO.ACK_REI  <span class="cm">// czy reintegrowane</span>
+instFdbackSTO.PASS_OUT <span class="cm">// wyjście bezpieczne</span>
+
+<span class="cm">// Wyjście</span>
+Ruecklesefehler : Bool  <span class="cm">// błąd odczytu zwrotnego</span>
+AntriebAusgang  : S_TEL31_OUT</pre>
+        <div style="margin-top:8px;font-size:12px;color:var(--text3)">Stan z diagnostyki: <code>ACK_NEC=TRUE, ACK_REI=FALSE, PASS_OUT=FALSE</code> → napęd czeka na reintegrację</div>
+      </div>
+    </div>
+
+    <div class="block-card" data-cat="safety" onclick="toggleBlock(this)">
+      <div class="block-name">LSimoveC_SafetyPls_microScan3 <span>▾</span></div>
+      <div class="block-desc">Integracja SICK microScan3 przez PROFIsafe (telegram mS3 12Byte V2.6.1)</div>
+      <span class="badge badge-red">Safety F-FBD</span><span class="badge badge-gray">microscan3_1 F:142 · microscan3_2 F:162</span>
+      <div class="block-detail">
+<pre><code><span class="cm">// Konfiguracja kanałów (domyślna)</span>
+channelProtField1 : Int = <span class="val">1</span>   <span class="cm">// aktywny</span>
+channelProtField2 : Int = <span class="val">-2</span>  <span class="cm">// nieaktywny</span>
+channelWarnField1 : Int = <span class="val">-3</span>  <span class="cm">// nieaktywny</span>
+channelWarnField2 : Int = <span class="val">-4</span>  <span class="cm">// nieaktywny</span>
+
+<span class="cm">// Reset przez zbocze narastające</span>
+reset : Bool  <span class="cm">// Acknowledge protective field</span>
+
+<span class="cm">// Wyjścia bezpieczeństwa</span>
+protectiveField1 : Bool  <span class="cm">// pole ochronne wolne</span>
+protectiveField2 : Bool
+warningField1    : Bool  <span class="cm">// pole ostrzegawcze</span>
+lensDirty        : Bool  <span class="cm">// zabrudzenie optyki</span>
+error            : Bool</pre>
+      </div>
+    </div>
+
+    <div class="block-card" data-cat="safety" onclick="toggleBlock(this)">
+      <div class="block-name">LSimoveC_SafeW2V_2Pivot <span>▾</span></div>
+      <div class="block-desc">Bezpieczne przeliczenie prędkości kół na prędkość pojazdu (kinematyka różnicowa)</div>
+      <span class="badge badge-red">Safety</span><span class="badge badge-teal">6-kołowa X550</span>
+      <div class="block-detail">
+        <div style="font-size:12px;color:var(--text2);line-height:1.6">Blok oblicza bezpieczną prędkość pojazdu XYA na podstawie prędkości kół napędowych. Używany w SafeW2V dla kinematyki 2-pivot (różnicowej) która jest stosowana w X550. Dane wyjściowe trafiają do strefy bezpiecznej systemu SLS (Safely Limited Speed).</div>
+      </div>
+    </div>
+
+    <div class="block-card" data-cat="safety" onclick="toggleBlock(this)">
+      <div class="block-name">LSimoveC_SafetySector <span>▾</span></div>
+      <div class="block-desc">Odczyt parametrów transpondera i udostępnienie ich programowi safety</div>
+      <span class="badge badge-red">Safety FC</span>
+      <div class="block-detail">
+        <div style="font-size:12px;color:var(--text2)">Czyta dane z bezpiecznego transpondera PGV i przekazuje do programu safety. Powiązany z czujnikiem PGV100-F200A i modułem RFID RF260R na pokładzie X550.</div>
+      </div>
+    </div>
+
+    <!-- NAWIGACJA -->
+    <div class="block-card" data-cat="nav" onclick="toggleBlock(this)">
+      <div class="block-name">LSimoveC_Nav_Track_ANS_MT_Vehicle <span>▾</span></div>
+      <div class="block-desc">Połączenie z interfejsem pojazdu systemu ANS+ (nawigacja NFN)</div>
+      <span class="badge badge-teal">ANS+</span><span class="badge badge-blue">NFN</span>
+      <div class="block-detail">
+<pre><code><span class="cm">// Konfiguracja ANS+ w user_def</span>
+<span class="kw">Section:</span> Motion Static Loader
+  Map File Path: <span class="val">"../atlas/hala.yaml"</span>
+
+<span class="kw">Section:</span> Route Map
+  Global Frame Id: <span class="val">"hala.map"</span>
+
+<span class="kw">Section:</span> Laser 0 i Laser 1
+  Upside Down: <span class="val">yes</span>  <span class="cm">// skanery odwrócone!</span>
+  Valid Angle Min: <span class="val">-210</span>
+  Valid Angle Max: <span class="val">30</span></pre>
+      </div>
+    </div>
+
+    <div class="block-card" data-cat="nav" onclick="toggleBlock(this)">
+      <div class="block-name">LSimoveC_Nav_Track_OpticalPGV <span>▾</span></div>
+      <div class="block-desc">Mapowanie danych z optycznego czujnika pozycji PGV100</div>
+      <span class="badge badge-blue">PGV100-F200A</span>
+      <div class="block-detail">
+        <div style="font-size:12px;color:var(--text2)">Obsługuje czujnik PGV100-F200A-B17-V1D zamontowany na X550. Odczytuje kody 1D/2D i taśmy pozycjonujące jako dodatkowe wsparcie nawigacji NFN.</div>
+      </div>
+    </div>
+
+    <div class="block-card" data-cat="nav" onclick="toggleBlock(this)">
+      <div class="block-name">LSimoveC_Nav_RFID_IOLink <span>▾</span></div>
+      <div class="block-desc">Odczyt numeru transpondera RFID przez IO-Link</div>
+      <span class="badge badge-blue">RF260R</span>
+      <div class="block-detail">
+        <div style="font-size:12px;color:var(--text2)">Obsługuje czytnik RFID RF260R podłączony przez IO-Link (moduł CM IO-Link na ET200SP). Weryfikuje punkty trasy przez odczyt tagów RFID wbudowanych w podłogę.</div>
+      </div>
+    </div>
+
+    <!-- VEHICLE -->
+    <div class="block-card" data-cat="vehicle com" onclick="toggleBlock(this)">
+      <div class="block-name">LSimoveC_Vehicle_Com_MC_PLC <span>▾</span></div>
+      <div class="block-desc">Komunikacja PROFINET I-Device między CC a MC</div>
+      <span class="badge badge-blue">Profinet I-Device</span><span class="badge badge-red">comReintegration!</span>
+      <div class="block-detail">
+<pre><code><span class="cm">// Wejścia kluczowe</span>
+enable         : Bool  <span class="cm">// włącz komunikację</span>
+inputAddr      : HW_SUBMODULE
+outputAddr     : HW_SUBMODULE
+ack            : Bool  <span class="cm">// potwierdzenie dla MC</span>
+
+<span class="cm">// Wyjścia kluczowe</span>
+connectionOK   : Bool
+comReintegration : Bool <span class="cm">// ← sygnał do ACK_GL.ACK!</span>
+automatic      : Bool
+automaticStart : Bool
+releaseGranted : Bool
+releaseJunction : Bool
+
+<span class="cm">// InOut</span>
+fromMc : LSimoveC_typeInterfaceMCToCC
+toMC   : LSimoveC_typeInterfaceCCToMC</pre>
+        <div style="margin-top:8px;padding:8px;background:var(--red2);border-radius:6px;font-size:12px;color:var(--red)">
+          ⚠ Sprawdź: wyjście <code>comReintegration</code> MUSI być podłączone do wejścia <code>ACK</code> bloku <code>ACK_GL</code> w programie Safety. Jeśli ACK jest na stałe FALSE → reintegracja nigdy nie nastąpi.
+        </div>
+      </div>
+    </div>
+
+    <div class="block-card" data-cat="vehicle" onclick="toggleBlock(this)">
+      <div class="block-name">LSimoveC_UC_Gen_OpMode <span>▾</span></div>
+      <div class="block-desc">Zarządzanie trybami pracy podwozia (Idle/Manual/Automatic)</div>
+      <span class="badge badge-blue">FB SCL</span>
+      <div class="block-detail">
+<pre><code><span class="cm">// Stany maszyny stanów</span>
+E_IDLE     : UInt = <span class="val">0</span>
+E_STOP     : UInt = <span class="val">1</span>
+E_MANUAL   : UInt = <span class="val">2</span>
+E_MANUAL_WITH_TRACK : UInt = <span class="val">3</span>
+E_AUTOMATIC         : UInt = <span class="val">4</span>
+E_AUTOMATIC_START   : UInt = <span class="val">5</span>
+E_AUTOMATIC_WITHOUT_POS : UInt = <span class="val">6</span>
+
+<span class="cm">// Wejście do AUTO wymagane:</span>
+releaseAutomaticMode : Bool = <span class="val">TRUE</span>
+mcConnected          : Bool <span class="cm">// musi być TRUE!</span>
+
+<span class="cm">// Wyjścia</span>
+automatic      : Bool  <span class="cm">// tryb AUTO aktywny</span>
+automaticStart : Bool  <span class="cm">// start AUTO</span></pre>
+      </div>
+    </div>
+
+    <div class="block-card" data-cat="vehicle" onclick="toggleBlock(this)">
+      <div class="block-name">LSimoveC_UC_Release_Evaluation <span>▾</span></div>
+      <div class="block-desc">Zarządzanie zezwoleniami na ruch od MC (release management)</div>
+      <span class="badge badge-blue">FB SCL</span>
+      <div class="block-detail">
+        <div style="font-size:12px;color:var(--text2);line-height:1.6">Obsługuje maszyna stanów zezwoleń. Wejście <code>releaseMC : Bool</code> = zezwolenie od MC. Wyjście <code>release : Bool</code> = zezwolenie na skręt. Kluczowe: jeśli MC nie połączony lub nie daje zezwolenia → AGV stoi.</div>
+      </div>
+    </div>
+
+    <!-- UC/DRIVE -->
+    <div class="block-card" data-cat="uc" onclick="toggleBlock(this)">
+      <div class="block-name">LSimoveC_UC_MoveCtrl_Diff <span>▾</span></div>
+      <div class="block-desc">Sterowanie kinematyką różnicową — interfejs XYA</div>
+      <span class="badge badge-teal">6-kołowa X550</span><span class="badge badge-blue">FB</span>
+      <div class="block-detail">
+        <div style="font-size:12px;color:var(--text2);line-height:1.6">Główny blok sterowania napędem X550. Implementuje pełną kinematykę różnicową (2 koła napędowe + 4 podporowe). Przetwarza rozkazy XYA (prędkość liniowa X, boczna Y=0, kątowa A) na prędkości kół poprzez podbloki <code>Diff_V2W</code> i <code>Diff_W2V</code>.</div>
+      </div>
+    </div>
+
+    <div class="block-card" data-cat="uc" onclick="toggleBlock(this)">
+      <div class="block-name">LSimoveC_UC_MoveCtrl_Diff_V2W <span>▾</span></div>
+      <div class="block-desc">Przelicza prędkość pojazdu XYA na prędkości kół</div>
+      <span class="badge badge-teal">kinematyka</span>
+      <div class="block-detail">
+<pre><code><span class="cm">// Wejście: prędkość pojazdu</span>
+vX : Real  <span class="cm">// prędkość liniowa [mm/s]</span>
+vA : Real  <span class="cm">// prędkość kątowa [mrad/s]</span>
+
+<span class="cm">// Wyjście: prędkości kół</span>
+wLeft  : Real  <span class="cm">// lewe koło [mm/s]</span>
+wRight : Real  <span class="cm">// prawe koło [mm/s]</span>
+
+<span class="cm">// Wzór:</span>
+wLeft  = vX - (vA * rozstaw / 2)
+wRight = vX + (vA * rozstaw / 2)</pre>
+      </div>
+    </div>
+
+    <!-- KOMUNIKACJA -->
+    <div class="block-card" data-cat="com" onclick="toggleBlock(this)">
+      <div class="block-name">LSimoveC_Sys_MonitoringProfinet <span>▾</span></div>
+      <div class="block-desc">Diagnostyka urządzeń IO systemu Profinet</div>
+      <span class="badge badge-blue">FB</span>
+      <div class="block-detail">
+        <div style="font-size:12px;color:var(--text2)">Monitoruje stan wszystkich urządzeń PROFINET w projekcie. Wystawia sygnały diagnostyczne dla każdego urządzenia. Przydatny do wczesnego wykrywania problemów sieciowych zanim spowodują błędy PROFIsafe.</div>
+      </div>
+    </div>
+
+    <!-- VDA5050 -->
+    <div class="block-card" data-cat="vda" onclick="toggleBlock(this)">
+      <div class="block-name">LSimoveC_VDA5050_Connect <span>▾</span></div>
+      <div class="block-desc">Obsługa połączenia z aplikacją VDA5050</div>
+      <span class="badge badge-amber">WYŁĄCZONE</span><span class="badge badge-gray">wersja 1</span>
+      <div class="block-detail">
+        <div style="padding:8px;background:var(--amber2);border-radius:6px;font-size:12px;color:var(--amber)">
+          ⚠ Bloki VDA5050 zostały USUNIĘTE z projektu AGV X550. Generowały błędy w projekcie safety. Platforma wymaga Master Control Siemens — brak kompatybilności z innymi FMS przez VDA5050.
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ==================== ANS+ ==================== -->
+<div class="panel" id="panel-ans">
+
+  <div class="grid2">
+    <div>
+      <div class="section-hdr">konfiguracja user_def — stan aktualny</div>
+      <div class="card green">
+        <div class="card-title">✓ Mapa: hala.yaml / hala.map</div>
+        <div class="card-body">Deployment poprawny po naprawie błędnej konfiguracji NbgShowroom.yaml.</div>
+      </div>
+<pre><code><span class="cm"># ANS+ user_def — aktualnie poprawna konfiguracja</span>
+
+<span class="kw">[Motion Static Loader]</span>
+Map File Path = <span class="val">"../atlas/hala.yaml"</span>  <span class="ok">← OK</span>
+
+<span class="kw">[Route Map]</span>
+Global Frame Id = <span class="val">"hala.map"</span>          <span class="ok">← OK</span>
+
+<span class="kw">[Motion AGV]</span>
+Enable = <span class="val">no</span>  <span class="cm"># free path planning wyłączony</span>
+Robot Outline Expansion = <span class="val">13 cm</span>
+
+<span class="kw">[Laser 0]</span>  <span class="cm"># microscan3_1</span>
+Socket = <span class="val">Socket1</span>
+Upside Down = <span class="val">yes</span>   <span class="cm">← odwrócony!</span>
+Valid Angle Min = <span class="val">-210</span>
+Valid Angle Max = <span class="val">30</span>
+
+<span class="kw">[Laser 1]</span>  <span class="cm"># microscan3_2</span>
+Socket = <span class="val">Socket2</span>
+Upside Down = <span class="val">yes</span>   <span class="cm">← odwrócony!</span>
+
+<span class="kw">[Restore Loc Pose]</span>
+Enable = <span class="val">no</span>  <span class="cm"># auto-init lokalizacji wyłączona</span></code></pre>
+
+      <div class="section-hdr">poprzednia błędna konfiguracja</div>
+<pre><code><span class="kw">[Motion Static Loader]</span>
+Map File Path = <span class="err">"../atlas/NbgShowroom.yaml"</span>  <span class="err">← BŁĄD</span>
+
+<span class="kw">[Route Map]</span>
+Global Frame Id = <span class="err">"sala.map"</span>  <span class="err">← NIEZGODNOŚĆ</span></code></pre>
+    </div>
+
+    <div>
+      <div class="section-hdr">procedura tworzenia nowej mapy</div>
+      <div class="card">
+        <ul class="checklist" id="checklist-ans">
+          <li onclick="toggleCheck(this)">
+            <div class="chk"></div>
+            <div class="step-num">01</div>
+            <div class="step-body">
+              <div class="step-title">Uruchom ANS+ w trybie mapping</div>
+              <div class="step-detail">ANS+ ET → New Map → ustaw nazwę (np. "hala")</div>
+            </div>
+          </li>
+          <li onclick="toggleCheck(this)">
+            <div class="chk"></div>
+            <div class="step-num">02</div>
+            <div class="step-body">
+              <div class="step-title">Przeprowadź AMR przez obszar roboczy</div>
+              <div class="step-detail">Tryb ręczny · skanery laserowe budują mapę 2D LiDAR</div>
+            </div>
+          </li>
+          <li onclick="toggleCheck(this)">
+            <div class="chk"></div>
+            <div class="step-num">03</div>
+            <div class="step-body">
+              <div class="step-title">Zapisz mapę jako hala.yaml + hala.map</div>
+              <div class="step-detail">ANS+ ET → Save Map → oba pliki w katalogu atlas</div>
+            </div>
+          </li>
+          <li onclick="toggleCheck(this)">
+            <div class="chk"></div>
+            <div class="step-num">04</div>
+            <div class="step-body">
+              <div class="step-title">Zaktualizuj user_def</div>
+              <div class="step-detail">Motion Static Loader i Route Map → nowa nazwa mapy</div>
+            </div>
+          </li>
+          <li onclick="toggleCheck(this)">
+            <div class="chk"></div>
+            <div class="step-num">05</div>
+            <div class="step-body">
+              <div class="step-title">Wykonaj Deployment</div>
+              <div class="step-detail">ANS+ ET → Save → Deployment → restart ANS+</div>
+            </div>
+          </li>
+          <li onclick="toggleCheck(this)">
+            <div class="chk"></div>
+            <div class="step-num">06</div>
+            <div class="step-body">
+              <div class="step-title">Zdefiniuj trasę w ANS+</div>
+              <div class="step-detail">Węzły, krawędzie, punkty identyfikacyjne RFID/barcode</div>
+            </div>
+          </li>
+        </ul>
+        <button class="btn" onclick="resetChecklist('checklist-ans')" style="margin-top:12px">↺ Reset</button>
+      </div>
+
+      <div class="section-hdr">parametry skanerów</div>
+      <div class="card amber">
+        <div class="card-title">⚠ Skanery zamontowane odwrócone</div>
+        <div class="card-body">Oba microscan3 mają <code>Upside Down = yes</code>. Jest to celowe ustawienie dla fizycznej instalacji na X550. Przy wymianie skanera lub demontażu — pamiętać o tym parametrze w ANS+ i ustawieniu fizycznym montażu.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SAFETY ==================== -->
+<div class="panel" id="panel-safety">
+
+  <div class="section-hdr">przepływ sygnału reintegracji</div>
+
+  <div class="card" style="padding:16px">
+<pre><code><span class="cm">══════════════ PEŁNA ŚCIEŻKA SYGNAŁU ACK ══════════════</span>
+
+MC (S7-1518F OpenController)
+  └─ <span class="kw">LSimoveC_Vehicle_Com_MC_PLC</span> (instancja MC)
+       └─ wysyła zezwolenie przez PROFINET I-Device
+              │
+              ▼
+CC (S7-1515F SP2 — na AMR X550)
+  └─ <span class="kw">LSimoveC_Vehicle_Com_MC_PLC</span> (instancja CC)
+       └─ wyjście: <span class="val">comReintegration : Bool</span>
+              │
+              ▼  <span class="cm">← to połączenie MUSI istnieć w projekcie!</span>
+  └─ <span class="kw">ACK_GL (F_ACK_GI)</span>  [program Safety: SafetyAGV]
+       └─ wejście: <span class="val">ACK := comReintegration</span>
+              │
+              ▼  zbocze narastające TRUE→FALSE
+  ┌────────────────────────────────────┐
+  │  <span class="ok">microscan3_1</span>  ACK_REI → <span class="ok">TRUE</span>        │
+  │  <span class="ok">microscan3_2</span>  ACK_REI → <span class="ok">TRUE</span>        │
+  │  <span class="ok">drive_left</span>   ACK_REI → <span class="ok">TRUE</span>        │
+  │  <span class="ok">drive_right</span>  ACK_REI → <span class="ok">TRUE</span>        │
+  └────────────────────────────────────┘
+              │
+              ▼
+  <span class="kw">LSimoveC_UC_Gen_OpMode</span> → <span class="ok">E_AUTOMATIC (4)</span>
+              │
+              ▼
+  <span class="ok">ANS+ Motion: ENABLED</span> → jazda AUTO</code></pre>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <div class="section-hdr">adresy F urządzeń</div>
+      <div class="card" style="padding:14px 16px">
+        <div class="device-row">
+          <div class="device-name" style="font-family:var(--mono);font-size:12px">microscan3_1</div>
+          <div style="font-family:var(--mono);font-size:12px;color:var(--teal)">F-Dest_Add: 142</div>
+        </div>
+        <div class="device-row">
+          <div class="device-name" style="font-family:var(--mono);font-size:12px">microscan3_2</div>
+          <div style="font-family:var(--mono);font-size:12px;color:var(--teal)">F-Dest_Add: 162</div>
+        </div>
+        <div class="device-row">
+          <div class="device-name" style="font-family:var(--mono);font-size:12px">drive_left (PDC600F)</div>
+          <div style="font-family:var(--mono);font-size:12px;color:var(--teal)">F-Dest_Add: 1300</div>
+        </div>
+        <div class="device-row">
+          <div class="device-name" style="font-family:var(--mono);font-size:12px">drive_right (PDC600F)</div>
+          <div style="font-family:var(--mono);font-size:12px;color:var(--teal)">F-Dest_Add: 1400</div>
+        </div>
+        <div class="device-row">
+          <div class="device-name" style="font-family:var(--mono);font-size:12px">F-monitoring MC→CC</div>
+          <div style="font-family:var(--mono);font-size:12px;color:var(--green)">500 ms ✓</div>
+        </div>
+        <div class="device-row">
+          <div class="device-name" style="font-family:var(--mono);font-size:12px">F-monitoring CC→MC</div>
+          <div style="font-family:var(--mono);font-size:12px;color:var(--green)">300 ms ✓</div>
+        </div>
+      </div>
+
+      <div class="section-hdr">normy i certyfikacja</div>
+      <div class="card">
+        <div class="card-body">
+          <div style="margin-bottom:6px"><span class="badge badge-green">ISO EN 3691-4:2024</span> Wózki jezdniowe bez operatora — obowiązuje, harmonizacja 2025</div>
+          <div style="margin-bottom:6px"><span class="badge badge-gray">ANSI RIA 15.8-2</span> Rozszerzona norma robotyki (AGV/AMR) — nowa, informacyjnie</div>
+          <div><span class="badge badge-amber">Certyfikacja</span> Nie wymagana przez ISO 3691-4, ale oczekiwana przez rynek</div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-hdr">wyłącznik awaryjny — obwód SAFETY</div>
+      <div class="card red">
+        <div class="card-title">E-Stop (=F01)</div>
+        <div class="card-body">
+          Obwód zatrzymania awaryjnego oparty na F-DI (bezpieczne wejścia) podłączonych do S7-1515F SP2 w trybie safety.<br><br>
+          Dezaktywacja STO na obu napędach PDC600F przez blok <code>LSimoveC_SafetyDrivePdc</code>.<br><br>
+          <strong>UWAGA:</strong> W trybie jazdy ręcznej dezaktywowana jest reakcja na naruszenie stref skanerów laserowych (wąskie korytarze). Obwód E-Stop pozostaje aktywny.
+        </div>
+      </div>
+
+      <div class="section-hdr">kluczowe otwarte zadania</div>
+      <div class="card amber">
+        <div class="card-title">Do weryfikacji przez Lutowskiego</div>
+        <div class="card-body">
+          <div style="margin-bottom:8px">1. <strong>Okablowanie ACK_GL.ACK</strong> — z czego jest podłączone? Musi być <code>comReintegration</code>, nie stałe FALSE.</div>
+          <div style="margin-bottom:8px">2. <strong>Kody #12514 / #45559</strong> — sprawdzić w dokumentacji PDC600F.</div>
+          <div>3. <strong>Bufor diagnostyczny CC po poprawnym starcie</strong> (MC przed CC) — czy passivation nadal występuje?</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<script>
+function showPanel(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  var panel = document.getElementById('panel-' + id);
+  var tab = document.getElementById('tab-' + id);
+  if (panel) panel.classList.add('active');
+  if (tab) { tab.classList.add('active'); tab.style.color=''; }
+}
+
+function toggleCheck(li) {
+  li.classList.toggle('done');
+}
+
+function resetChecklist(id) {
+  document.querySelectorAll('#' + id + ' li').forEach(li => li.classList.remove('done'));
+}
+
+function checkAll(id) {
+  document.querySelectorAll('#' + id + ' li').forEach(li => li.classList.add('done'));
+}
+
+function toggleError(header) {
+  const item = header.parentElement;
+  item.classList.toggle('open');
+}
+
+function toggleBlock(card) {
+  card.classList.toggle('open');
+}
+
+function filterErrors() {
+  const q = document.getElementById('errorSearch').value.toLowerCase();
+  document.querySelectorAll('.error-item').forEach(item => {
+    const tags = item.dataset.tags || '';
+    const title = item.querySelector('.error-title').textContent.toLowerCase();
+    const code = item.querySelector('.error-code').textContent.toLowerCase();
+    item.style.display = (!q || tags.includes(q) || title.includes(q) || code.includes(q)) ? '' : 'none';
+  });
+}
+
+function filterBlocks(cat, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.block-card').forEach(card => {
+    if (cat === 'all') { card.style.display = ''; return; }
+    const cats = card.dataset.cat || '';
+    card.style.display = cats.includes(cat) ? '' : 'none';
+  });
+}
+</script>
+
+<script>
+(function(){
+  const HASH = 1433318105;
+  function djb2(s){let h=5381;for(let i=0;i<s.length;i++){h=((h<<5)+h)+s.charCodeAt(i);h=h>>>0;}return h;}
+  function hide(){document.getElementById('login-screen').style.display='none';}
+  if(sessionStorage.getItem('px_auth')==='1'){hide();}
+  window.doLogin=function(){
+    const v=document.getElementById('pwd').value;
+    if(djb2(v)===HASH){sessionStorage.setItem('px_auth','1');hide();}
+    else{const e=document.getElementById('login-err');e.style.display='block';document.getElementById('pwd').value='';setTimeout(()=>{e.style.display='none';},2500);}
+  };
+})();
+</script>
+
+<script>
+var stepStates = {};
+function toggleStep(n) {
+  var step = document.getElementById('step-' + n);
+  step.classList.toggle('open');
+}
+function markDone(n) {
+  stepStates[n] = !stepStates[n];
+  var step = document.getElementById('step-' + n);
+  var state = document.getElementById('state-' + n);
+  if (stepStates[n]) {
+    step.classList.add('done');
+    state.textContent = '✓ zweryfikowane';
+  } else {
+    step.classList.remove('done');
+    state.textContent = '⬜ do zrobienia';
+  }
+  updateProgress();
+}
+function toggleStep(n) {
+  var step = document.getElementById('step-' + n);
+  // Otwórz/zamknij body
+  step.classList.toggle('open');
+}
+// Kliknięcie na header - toggle open, długie kliknięcie - mark done
+// Prostsze: kliknięcie otwiera, podwójne kliknięcie zaznacza
+document.addEventListener('dblclick', function(e) {
+  var step = e.target.closest('.diag-step');
+  if (step) {
+    var n = parseInt(step.id.replace('step-',''));
+    markDone(n);
+  }
+});
+function updateProgress() {
+  var done = Object.values(stepStates).filter(Boolean).length;
+  var total = 6;
+  var el = document.getElementById('progress-summary');
+  if (el) {
+    el.innerHTML = 'Zweryfikowane: <strong style="color:var(--accent)">' + done + ' / ' + total + '</strong> kroków' +
+      (done === total ? ' — <span style="color:var(--accent)">✓ Wszystkie kroki sprawdzone</span>' : '');
+  }
+}
+function resetSteps() {
+  stepStates = {};
+  for (var i = 0; i <= 5; i++) {
+    var step = document.getElementById('step-' + i);
+    var state = document.getElementById('state-' + i);
+    if (step) { step.classList.remove('done'); step.classList.remove('open'); }
+    if (state) state.textContent = '⬜ do zrobienia';
+  }
+  updateProgress();
+}
+// Dodaj showPanel do listy - problem tab
+var origShow = window.showPanel;
+window.showPanel = function(id) {
+  document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.nav-tab').forEach(function(t){ t.classList.remove('active'); });
+  document.getElementById('panel-' + id).classList.add('active');
+  document.getElementById('tab-' + id).classList.add('active');
+};
+</script>
+</body>
+</html>
